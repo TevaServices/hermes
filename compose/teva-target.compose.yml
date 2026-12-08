@@ -4,9 +4,11 @@
 # does not include this file in its Komodo stack file_paths.
 #
 # Purpose:
-#   * publish LiteLLM on host loopback so a host-network forwarder can reach it
-#   * expose LiteLLM (4000) and the Hermes dashboard (9119) on the host's
-#     NetBird address only, for the NetBird reverse proxy
+#   * publish LiteLLM and firecrawl-mcp on host loopback so a host-network
+#     forwarder can reach them (both are otherwise unpublished)
+#   * expose LiteLLM (4000), the Hermes dashboard (9119) and firecrawl-mcp
+#     (3000) on the host's NetBird address only — the NetBird reverse proxy
+#     for the first two, mesh MCP clients for the third
 #
 # The dashboard is already published on 127.0.0.1:9119 by
 # compose/hermes.compose.yml; this file only adds the mesh-side forwarder.
@@ -35,3 +37,28 @@ services:
     command:
       - TCP-LISTEN:9119,bind=100.91.204.199,fork,reuseaddr
       - TCP:127.0.0.1:9119
+
+  # firecrawl-mcp over the mesh, for MCP clients that cannot run inside
+  # hermes-net (the OpenCode install on the workstation). This is the same
+  # surface the retired `netbird-client` stack's firecrawl-forwarder gave the
+  # source homelab deployment on port 3000.
+  #
+  # Like litellm above, the service itself has no publish, so the overlay
+  # adds a loopback one for the host-network forwarder to dial. The fence is
+  # unchanged and structural: firecrawl-mcp still talks to
+  # firecrawl-guard:3003, never to firecrawl-api (firecrawl-internal only),
+  # so every scrape through here is sanitised and egress-filtered. The
+  # endpoint is unauthenticated by design — reachability is gated by NetBird
+  # policy, not by a credential at this hop.
+  firecrawl-mcp:
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  firecrawl-mcp-forwarder:
+    image: alpine/socat
+    container_name: hermes-firecrawl-mcp-forwarder
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - TCP-LISTEN:3000,bind=100.91.204.199,fork,reuseaddr
+      - TCP:127.0.0.1:3000
