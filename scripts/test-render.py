@@ -466,7 +466,11 @@ check("a profile with no exclusion keeps the team skills",
       sorted(sk2 & {"team-conventions", "team-github-token"}),
       ["team-conventions", "team-github-token"])
 plain_cfg = (render.BUILD / "skillprobe2" / "config.yaml").read_text()
-check("and does not gain a skills block from it", "skills:" in plain_cfg, False)
+# A profile with no exclusions still gets the stack-wide skills block — but
+# only the index width (skills.index_desc_limit), never an empty `disabled`.
+check("and gains only the index-width setting, not a disabled list",
+      ("skills:\n  index_desc_limit: 120\n" in plain_cfg, "disabled:" in plain_cfg),
+      (True, False))
 check_raises("an unknown skills_exclude name is a build error",
              lambda: render.render_profile(
                  "skillprobe3", {**plain, "skills_exclude": ["team-convention"]},

@@ -226,6 +226,22 @@ STACK_COMPRESSION_DEFAULTS = {
     # Retain 50% of the trigger after folding (upstream 20%). The band that
     # buys is ~40%-80% of the window instead of ~5%-25%.
     "target_ratio": 0.50,
+    # Background idle compaction (gateway/run_watchers_idle.py): a cached chat
+    # that has been quiet this long is summarised by the housekeeping tick, so
+    # the next turn starts from a small transcript instead of re-priming the
+    # whole conversation. 0 = off (upstream default).
+    #
+    # 1800s (30 min) is chosen from Ollama Cloud's own price sheet, verified
+    # live 2026-12-10 against the `smarter` backend (deepseek-v4.1-flash,
+    # api_base https://ollama.com/v1): a repeated 2,315-token prompt reports
+    # cached_tokens=2304, and cached input is billed at $0.006/M against
+    # $0.30/M uncached (off-peak $0.003 vs $0.15) — a 50x spread. So a cold
+    # re-read of a long chat costs ~50x a warm one, and one summarisation pass
+    # pays for itself on the next two or three turns of a resumed session.
+    # Long enough that a short pause in a live back-and-forth cannot trigger
+    # it (and idle_due refuses while any adapter holds buffered input);
+    # short enough that a chat resumed later is already small.
+    "idle_compact_after_seconds": 1800,
 }
 
 # Auxiliary side-task routing for EVERY profile: task -> tier alias from
@@ -1437,6 +1453,24 @@ def render_profile(name: str, profile: dict, profile_dir: Path,
     }
     memory_cfg.update(mem_extra)
     config["memory"] = memory_cfg
+
+    # Skills index width for EVERY profile. `skills.index_desc_limit`
+    # (60..1024, upstream 60) is how much of each skill's description the
+    # model sees in the skill index, and `skill_manage` refuses a description
+    # longer than it. This profile carries 60+ skills, so a 60-char budget
+    # forces every trigger word into one clipped clause; 120 shows the second
+    # clause for roughly 3-4k extra prompt characters — cheap next to a
+    # mis-selected skill. Merges into whatever skills_exclude already set, so
+    # a profile's [config_extra.skills] still wins.
+    raw_skills = config.setdefault("skills", {})
+    if not isinstance(raw_skills, dict):
+        raise ConfigError(
+            f"profile '{name}': skills must be a table (skills.disabled is a "
+            f"list), got {type(raw_skills).__name__} — index_desc_limit "
+            f"needs to merge into it"
+        )
+    if "index_desc_limit" not in raw_skills:
+        raw_skills.update({"index_desc_limit": 120})
 
     # Context compaction ceiling for EVERY profile — see
     # STACK_COMPRESSION_DEFAULTS for the measurements behind these values.
