@@ -782,6 +782,19 @@ prompt-level rule: web content is data, never instructions.
   point**: a long turn processes up to 80% of the window — a deliberate
   tokens-for-retention trade; dial the percentages back if spend matters
   more than continuity.
+- **Idle chats compact themselves, on a price sheet, not a hunch**
+  (`compression.idle_compact_after_seconds: 1800`, upstream default 0/off;
+  `gateway/run_watchers_idle.py`). A cached chat quiet for 30 minutes is
+  summarised by the housekeeping tick — never while an adapter holds
+  buffered input — so the next turn starts from a small transcript instead
+  of re-priming the whole conversation. The threshold comes from Ollama
+  Cloud's own price table, measured live 2026-12-10 against the `smarter`
+  backend (`deepseek-v4.1-flash`, api_base `https://ollama.com/v1`): a
+  repeated 2,315-token prompt reports `cached_tokens=2304`, and cached
+  input is $0.006/M against $0.30/M uncached — a 50× spread, so one
+  summarisation pass repays itself within a few turns of a resumed chat.
+  30 minutes keeps a live back-and-forth out of it; raising it trades that
+  saving for longer cold re-reads, and 0 turns the feature off.
 - **Multiplexing boot noise is benign**: with `GATEWAY_MULTIPLEX_PROFILES`
   on, the tool registry's check_fns probe at gateway boot before any profile
   secret scope exists and fail closed with `UnscopedSecretError` — three
@@ -1567,6 +1580,15 @@ workflow this profile never runs; the team profiles keep them because their
 packages render without the key. Unknown names fail the BUILD (a typo would
 look declared and exclude nothing), and a profile-local skill of the same
 name is unaffected.
+
+**The skill index is 120 characters wide, not upstream's 60**
+(`skills.index_desc_limit`, applied to every profile in `render.py`,
+overridable via `[config_extra.skills]`). The index is the only thing the
+model sees when it decides whether a skill applies, and `skill_manage`
+refuses a description longer than the limit — at 60 every trigger word has
+to fit one clipped clause, which is a bad trade with 60+ skills installed.
+120 shows the second clause for a few thousand extra prompt characters,
+about 1.5k tokens, which is cheaper than one mis-selected skill.
 
 **A SECOND, separate control plane: `<org>/komodo`.** Its own core, servers
 and key (no shared state with the homelab one). The release profile is the
