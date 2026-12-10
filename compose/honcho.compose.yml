@@ -88,7 +88,7 @@ services:
   # EMBEDDING_VECTOR_DIMENSIONS in honcho.env MUST match (768).
   # Previous pin for rollback: 0.33.3 (replaced 2026-11-25).
   ollama:
-    image: ollama/ollama:0.40.18
+    image: ollama/ollama:0.40.21
     container_name: ollama
     restart: unless-stopped
     volumes:
@@ -99,7 +99,7 @@ services:
   # One-shot model pull: retries until the server is up, then exits.
   # Idempotent — re-runs harmlessly after a reboot or volume wipe.
   ollama-init:
-    image: ollama/ollama:0.40.18
+    image: ollama/ollama:0.40.21
     container_name: ollama-init
     restart: "no"
     environment:

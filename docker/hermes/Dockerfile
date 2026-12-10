@@ -43,7 +43,7 @@
 #      see the RUN below §"Base-image tool-store readability" (not a
 #      source patch: upstream's build artifact, fixed in a thin layer).
 #
-ARG HERMES_REF=v0.23.5
+ARG HERMES_REF=v1.0.0
 FROM nousresearch/hermes-agent:${HERMES_REF}
 
 # ── Source patches over upstream ──────────────────────────────────────
@@ -51,7 +51,7 @@ FROM nousresearch/hermes-agent:${HERMES_REF}
 # Each must be re-anchored at every HERMES_REF bump, and DELETED once
 # upstream adopts the fix (the build says so — see below).
 #
-# TWO patches currently.
+# TWO patches currently (both re-anchored at the v1.0.0 bump).
 #
 # RETIRED at the v0.23.5 bump: the grep-operand patch (its scanner lived in
 # tools/approval.py until v2026.9.14 moved it to approval_detection.py).
@@ -60,9 +60,11 @@ FROM nousresearch/hermes-agent:${HERMES_REF}
 # command (`;`, `|`, `&`, newline, closing `)`/backtick) while tracking
 # `$(...)` depth, so the canonical quoted-substitution shape
 # (`sed -n "$(grep -n X f | cut -d: -f1),+45p" f`) no longer reads as
-# unbalanced quoting. Verified at the v0.23.5 tag: `_quoted_grep_pattern_spans`
-# returns `([], False)` for that shape. Genuinely malformed quoting still
-# fails closed, which is the behavior we want.
+# unbalanced quoting. Verified at the v1.0.0 tag as well, where the scanner
+# lives in approval/detection/grep_spans.py: `_quoted_grep_pattern_spans`
+# returns `([], False)` for that shape and for `grep -o "[^\"]*"`, and only
+# genuinely malformed quoting still fails closed, which is the behavior we
+# want.
 #
 # RETIRED at the v0.22.5 bump: a fourth patch (cron/scheduler_delivery.py)
 # minted a fresh session per cron wake by retitling the `hermes chat -c
@@ -107,6 +109,10 @@ FROM nousresearch/hermes-agent:${HERMES_REF}
 # redirects to the TTS tool's default dir (HERMES_HOME/cache/audio,
 # under the safe root) only when /tmp is outside the configured safe
 # roots; stock behavior (no HERMES_WRITE_SAFE_ROOT) is byte-identical.
+# At v1.0.0 the gate moved to agent/file_safety.is_write_denied(), whose
+# safe-root classification is unchanged, so the reason still holds; the
+# anchor moved because the function now imports wants_opus_voice and the
+# tool's default dir is the per-call _default_output_dir().
 #
 # `git apply` rather than `patch` (the base image has no patch binary);
 # it works outside a git repo, which matters because .dockerignore drops
@@ -209,8 +215,8 @@ RUN case "${TARGETARCH}" in \
 # previously had only an old 0.1.0-dev checkout under /opt/data/mach (not on
 # PATH, and without --e2e/--inject). Install the published release at the
 # front of the default PATH; keep this pin in step with the mach-server
-# release (0.14.0). Native arch only, like the gh layer above.
-ARG MACH_VERSION=0.14.0
+# release (0.14.1). Native arch only, like the gh layer above.
+ARG MACH_VERSION=0.14.1
 RUN case "${TARGETARCH}" in \
       amd64|arm64) ;; \
       *) echo "unsupported TARGETARCH '${TARGETARCH}'" >&2; exit 1 ;; \
