@@ -70,6 +70,9 @@
 #              judgement: read a gate back, follow a procedure, parse a CI
 #              job log, call an API — and a release turn reads whole job
 #              logs and update records, which is where the window binds.)
+#              Since 2026-12-10 it runs Muse Ember 1.1 (Meta) on OpenRouter,
+#              ZDR-pinned; judgment work stays on the smartest tier's
+#              DeepSeek checkpoint.
 #   smartest — judgment, and the top of the ladder. The reviewer profile,
 #              plus the opt-in escalation anyone reaches for with
 #              `/model smartest`. DeepSeek V4.1 Flash 1017 since 2026-10-21 —
@@ -98,7 +101,7 @@ description = "Beam 1.0 via the gateway (1M, reasoning MoE 23B active, TEXT-ONLY
 provider = "litellm"
 model = "smarter"
 context_length = 1048576
-description = "DeepSeek V4.1 Flash 1017 via the gateway (1M, native vision, 552B MoE) — the workhorse: the default, developer and release profiles, and context compression. The checkpoint rides the explicit Ollama tag inside litellm_params (bare deepseek-v4.1-flash is the older Sep 10 build)"
+description = "Muse Ember 1.1 (Meta) via the gateway — OpenRouter's meta/muse-ember-1.1:free, 1M, multimodal (text/image/audio/video), tools + structured outputs, pinned to ZDR with Safety Retention only (never trained on) — the workhorse: the default, developer and release profiles, and the vision auxiliary lane. Took the tier over from DeepSeek V4.1 Flash 1017 on 2026-12-10; the paid meta/muse-ember (1.0, same family, window and data policy) is the router fallback, so a :free rate limit degrades instead of failing the turn"
 
 [models.smartest]
 provider = "litellm"

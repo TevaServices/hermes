@@ -55,11 +55,12 @@ model_list:
   # the tiers are spelled out so that pointing one at another provider is a
   # local edit rather than a new route.
   #
-  # Windows (config/models.toml, verified via POST ollama.com/api/show):
+  # Windows (config/models.toml, verified via POST ollama.com/api/show — and
+  # for an OpenRouter-backed tier, against OpenRouter's own catalog):
   # cheap 262144, smart/smarter/smartest 1048576. `smart` has NO vision —
-  # Beam is text-only; `smarter` and `smartest` are multimodal (both run
-  # DeepSeek V4.1 Flash 1017, which takes text+image). `smarter` carries the
-  # vision aux lane, pinned to it in render.py.
+  # Beam is text-only; `smarter` (Muse Ember 1.1) and `smartest` (DeepSeek
+  # V4.1 Flash 1017) are multimodal, so the vision aux lane — pinned to
+  # `smarter` in render.py — takes text+image.
   - model_name: cheap
     # Gemma 4 31B since 2026-11-12 — Ollama retired nemotron-3-nano:30b on
     # 2026-11-09 (HTTP 410, "Try glm-5.3-flash:cloud"), which left the cheap
@@ -82,25 +83,48 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
   - model_name: smarter
-    # DeepSeek V4.1 Flash 1017 since 2026-10-17 — the smarter tier moved off
-    # glm-5.3-flash, which stays reachable as the `glm-5.3-flash` alias
-    # below. Ollama Cloud did NOT upgrade its default tag in place: bare
-    # deepseek-v4.1-flash (:cloud) is still the Sep 10 build, so the
-    # checkpoint rides the explicit `:1017-cloud` variant inside
-    # litellm_params (the nemotron pattern). 552B MoE, 1M window, NATIVE
-    # vision (text+image→text), tools.
+    # Muse Ember 1.1 (Meta) on OpenRouter since 2026-12-10 — the user's pick
+    # for the workhorse tier, which had been DeepSeek V4.1 Flash 1017. 1M
+    # window, multimodal (text/image/audio/video -> text), tools +
+    # structured outputs, 524288 max completion tokens. Only the `:free`
+    # variant of 1.1 exists on OpenRouter, and it has exactly ONE provider
+    # endpoint (Google, google-vertex/global, priced 0) — which OpenRouter's
+    # ZDR endpoint list carries with `safety_retention: true`. That is the
+    # retention posture this tier must have: no routine storage, prompts and
+    # responses retained ONLY to detect and prevent abuse, never for
+    # training. `provider.zdr: true` is therefore pinned HERE rather than
+    # left to the account's privacy setting, so the gateway cannot route this
+    # tier to a logging/training endpoint even if the key or the account
+    # changes underneath it.
+    #
+    # Deliberately NOT set: `provider.data_collection: "deny"`. It reads as
+    # the stricter switch, but it means "providers that do not collect user
+    # data AT ALL", which also excludes a Safety Retention endpoint — and
+    # safety retention is the only endpoint this model has. `zdr: true` is
+    # the control that expresses "no routine storage, safety retention only",
+    # and it also inherits the account/guardrail choice for whether safety
+    # retention is allowed at all.
+    #
+    # Two consequences worth keeping: `:free` is rate-limited per account
+    # (and `:free` is the one id shape the shared key's ZDR guardrail has
+    # refused outright before — 404 "ZDR violation (guardrail)"), so the
+    # router fallback below is the PAID same-family model: a 429/5xx
+    # degrades to Ember 1.0 instead of taking every Hermes turn down.
     litellm_params:
-      model: openai/deepseek-v4.1-flash:1017-cloud
-      api_base: https://ollama.com/v1
-      api_key: os.environ/OLLAMA_API_KEY
+      model: openrouter/meta/muse-ember-1.1:free
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body:
+        provider:
+          zdr: true
   - model_name: smartest
-    # DeepSeek V4.1 Flash 1017 since 2026-10-21 — the top tier now shares the
-    # smarter tier's backend instead of GLM 5.3, which stays reachable as the
-    # bare `glm-5.3` alias (and `glm-5.3-flash` for the flash variant). 1M
-    # window, native vision, 552B MoE, so the reviewer/trader judgment work
-    # gains images and loses nothing. As on `smarter`, the checkpoint rides
-    # the explicit `:1017-cloud` Ollama variant inside litellm_params — bare
-    # deepseek-v4.1-flash is still the Sep 10 build.
+    # DeepSeek V4.1 Flash 1017 since 2026-10-21 — the top tier moved off GLM
+    # 5.3, which stays reachable as the bare `glm-5.3` alias (and
+    # `glm-5.3-flash` for the flash variant). 1M window, native vision, 552B
+    # MoE, so the reviewer/trader judgment work gains images and loses
+    # nothing. It SHARED the `smarter` tier's backend until 2026-12-10, when
+    # `smarter` moved to Muse Ember 1.1 and judgment work stayed on DeepSeek.
+    # The checkpoint rides the explicit `:1017-cloud` Ollama variant inside
+    # litellm_params — bare deepseek-v4.1-flash is still the Sep 10 build.
     litellm_params:
       model: openai/deepseek-v4.1-flash:1017-cloud
       api_base: https://ollama.com/v1
@@ -148,6 +172,20 @@ model_list:
     litellm_params:
       model: openrouter/deepseek/deepseek-v4.1-flash-1017
       api_key: os.environ/OPENROUTER_API_KEY
+  # Muse Ember (1.0) — the `smarter` tier's fallback since 2026-12-10: same
+  # family, same 1M window, vision + tools + structured outputs, and the same
+  # data-policy posture (its Google endpoint is on OpenRouter's ZDR list with
+  # `safety_retention: true`), so a degraded turn changes the checkpoint and
+  # nothing about retention. Paid, and cheap: $0.10/M in, $0.50/M out. It
+  # exists because 1.1 is `:free` — account rate-limited — and the fallback is
+  # what turns a 429 into a slower turn rather than a dead agent.
+  - model_name: openrouter/meta/muse-ember
+    litellm_params:
+      model: openrouter/meta/muse-ember
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body:
+        provider:
+          zdr: true
   # deepseek-v4.1 (the Sep 10 build) no longer backs a tier (smarter moved
   # to the 1017 checkpoint, 2026-10-17); this entry stays as the
   # `deepseek-v4.1-flash` bare alias's fallback.
@@ -373,7 +411,7 @@ router_settings:
   fallbacks:
     - cheap: ["openrouter/google/gemma-4-31b-it"]
     - smart: ["openrouter/reflection/beam-1.0-501b-a23b"]
-    - smarter: ["openrouter/deepseek/deepseek-v4.1-flash-1017"]
+    - smarter: ["openrouter/meta/muse-ember"]
     - smartest: ["openrouter/deepseek/deepseek-v4.1-flash-1017"]
     # The bare-name aliases (see the model_list block): same semantics as
     # the tiers — Ollama Cloud first, then the OpenRouter twin. Deliberate

@@ -260,18 +260,18 @@ STACK_COMPRESSION_DEFAULTS = {
 #   moa_*           — unwired or disabled here; these are the ones to think
 #                     about when one is turned on, not to pin blind now.
 STACK_AUX_MODELS = {
-    # The profile primary is the `smarter` tier (DeepSeek V4.1 Flash 1017,
-    # 1M, vision). Auxiliary work runs one step down:
+    # The profile primary is the `smarter` tier (Muse Ember 1.1, 1M, vision).
+    # Auxiliary work runs one step down:
     #   cheap   (Gemma 4 31B, 256K)   — short/mechanical calls
     #   smart   (Beam 1.0, 1M, text) — the middle ground
-    #   smarter (DeepSeek)           — only where image quality needs it
+    #   smarter (Muse Ember 1.1)     — only where image quality needs it
     #
     # Vision is the one exception: Beam is text-only, and Gemma 4's image
     # understanding is weaker than the primary, so image arrivals keep the
     # image-capable main model. Compression needs a window >= the profile's
     # own; Beam's 1M satisfies every declared primary and is cheaper than
-    # DeepSeek. Heavy/unknown lanes (moa_*, voice_chat, monitor, review) stay
-    # unpinned and inherit the primary.
+    # the primary. Heavy/unknown lanes (moa_*, voice_chat, monitor, review)
+    # stay unpinned and inherit the primary.
     "vision": "smarter",
     "compression": "smart",
     "title_generation": "cheap",

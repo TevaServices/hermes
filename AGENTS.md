@@ -241,12 +241,20 @@ through a shell history or chat transcript.
   every dialectic query and runs a 5-round agentic tool loop, so it is
   reasoning work however light the name sounds; free on Ollama Cloud for a
   limited time, OpenRouter fallback beyond that),
-  **smarter** = `deepseek-v4.1-flash:1017-cloud` (DeepSeek V4.1 Flash 1017,
-  2026-10-17; 1M, native vision — it took over from `glm-5.3-flash`, which
-  remains reachable as the `glm-5.3-flash` alias; Ollama Cloud's bare
-  deepseek-v4.1-flash tag is still the Sep 10 build, so the checkpoint rides
-  the explicit `:1017-cloud` variant inside litellm_params; the default,
-  developer and release profiles, and the vision auxiliary lane),
+  **smarter** = `meta/muse-ember-1.1:free` on OpenRouter (Muse Ember 1.1,
+  2026-12-10, at the user's request; 1M, multimodal text/image/audio/video,
+  tools + structured outputs — it took the tier over from DeepSeek V4.1 Flash
+  1017, which still serves `smartest` and stays reachable as the
+  `deepseek-v4.1-flash-1017` alias; the default, developer and release
+  profiles, and the vision auxiliary lane). This is the ONE tier whose
+  retention posture is pinned in the gateway rather than inherited from the
+  account: the group sets `provider.zdr: true`, so it can only reach
+  OpenRouter endpoints that keep no routine copy of a request, and its single
+  endpoint is a Safety Retention one (Google Vertex) — prompts and responses
+  may be kept to detect and prevent abuse, never for training. `:free` is
+  rate-limited per account, so its router fallback is the PAID same-family
+  `meta/muse-ember` (1.0, same 1M window and same policy) instead of the
+  cross-family DeepSeek id the other tiers fall back to),
   **smartest** = `deepseek-v4.1-flash:1017-cloud` (DeepSeek V4.1 Flash 1017,
   2026-10-21; 1M, native vision — it took over from `glm-5.3`, which remains
   reachable as the bare `glm-5.3` alias; same checkpoint and `:1017-cloud`
@@ -262,9 +270,12 @@ through a shell history or chat transcript.
   the build if a fallback names a missing group): `cheap` →
   `openrouter/google/gemma-4-31b-it`, `smart` →
   `openrouter/reflection/beam-1.0-501b-a23b`, `smarter` →
-  `openrouter/deepseek/deepseek-v4.1-flash-1017`, `smartest` →
-  `openrouter/deepseek/deepseek-v4.1-flash-1017`; the five ids are also `model_name`
-  groups, callable directly for testing. A 429 cools the Ollama deployment
+  `openrouter/meta/muse-ember`, `smartest` →
+  `openrouter/deepseek/deepseek-v4.1-flash-1017`; each id is also a `model_name`
+  group, callable directly for testing. `smarter` is the exception that proves
+  the rule: its PRIMARY is already on OpenRouter, so the fallback is the same
+  family's paid checkpoint (1.0 for 1.1) rather than a cross-vendor id — the
+  capability class and the data policy both stay put. A 429 cools the Ollama deployment
   down immediately (per-deployment, `cooldown_time: 60`; `num_retries: 1` — a
   limit is not fixed by retrying), the request fails over to the OpenRouter
   id in order, and the primary is re-probed when the cooldown expires — a
@@ -844,8 +855,9 @@ profile's own; Beam's 1M satisfies every declared primary), `mcp` sampling
 (arbitrary server-directed generation), `curator`, `goal_judge`,
 `kanban_decomposer` and `triage_specifier`. **Vision → `smarter`** is the one
 exception: Beam is text-only, and image understanding wants the multimodal
-main model (DeepSeek V4.1 Flash 1017, which also serves `smarter` and
-`smartest`). Unwired tasks are pinned by category anyway, so enabling one
+main model (Muse Ember 1.1 on `smarter`; `smartest`'s DeepSeek V4.1 Flash 1017
+is multimodal too, but `smarter` is the tier images arrive on). Unwired tasks
+are pinned by category anyway, so enabling one
 does not inherit the primary by accident. The heavy/unknown lanes (`moa_*`,
 `voice_chat`, `monitor`, `review`/`background_review` — the last disabled)
 stay unpinned and inherit the primary. Re-check the aux task set at each
