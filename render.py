@@ -163,6 +163,12 @@ STACK_DELEGATION_DEFAULTS = {
     # capped at 2 — an agent that wants more must be doing genuinely
     # independent work that a pair cannot cover.
     "max_concurrent_children": 2,
+    # Step cap per child. v1.0.0 made this unbounded by default (upstream's
+    # release note: "Subagents have no step cap by default"); the v0.23.x
+    # code hard-coded 250 (tools/delegate_tool.DEFAULT_MAX_ITERATIONS), so
+    # 250 restates the behaviour this stack has actually been running, and
+    # keeps one runaway child from looping unattended on a small host.
+    "max_iterations": 250,
     # Upstream 1 = flat (parent -> leaf children; a child never gets
     # delegate_task back). Stated explicitly because it is the cheap shape
     # and we want it to stay that way: an orchestrator child re-adds the
@@ -302,8 +308,9 @@ STACK_AUX_MODELS = {
 # Re-verify at a HERMES_REF bump:
 #   python3 -c "from hermes_cli.config_defaults import DEFAULT_CONFIG; \
 #               print(sorted(DEFAULT_CONFIG['auxiliary']))"
-# (run under the image venv; the v0.23.5 list is reproduced below. Deltas at
-# the v0.23.5 bump: gained group_router (Bot Mode Group Chat routing — this
+# (run under the image venv; the v0.23.5 list is reproduced below and was
+# re-verified UNCHANGED at v1.0.0 — same 23 keys. Deltas at the v0.23.5 bump:
+# gained group_router (Bot Mode Group Chat routing — this
 # stack runs no Group Chats, so it stays unpinned and inherits the primary);
 # LOST skills_hub (no call site in this image) — a pin to it would now be a
 # knob that does nothing, so it is out of the guard set on purpose.)
@@ -499,7 +506,7 @@ def gateway_fallback_targets() -> set[str] | None:
 # Config schema version used when the base image's own value can't be read
 # (local preview runs, where hermes_cli isn't installed). Keep in sync with
 # the HERMES_REF pin — the authoritative stamp is derived at build time.
-_FALLBACK_CONFIG_VERSION = 54
+_FALLBACK_CONFIG_VERSION = 57
 
 
 def latest_config_version() -> int:
