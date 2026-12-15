@@ -11,7 +11,7 @@
 # upstream model ids. Which provider and model sit behind each tier is
 # config/litellm.yaml's business; swapping backends never touches this file.
 #
-# Everyday chat and agent turns run on "smarter": DeepSeek V4.1 Flash 1017
+# Everyday chat and agent turns run on "smarter": DeepSeek V4.1 Flash 1214
 # (1M window, vision — these channels carry images, and this profile has the
 # longest-lived sessions and the heaviest agentic chains). Its Ollama Cloud
 # backend falls back to the same model on OpenRouter in config/litellm.yaml.

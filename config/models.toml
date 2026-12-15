@@ -72,10 +72,10 @@
 #              logs and update records, which is where the window binds.)
 #   smartest — judgment, and the top of the ladder. The reviewer profile,
 #              plus the opt-in escalation anyone reaches for with
-#              `/model smartest`. DeepSeek V4.1 Flash 1017 since 2026-10-21 —
-#              the same checkpoint as `smarter` (1M, native vision, 552B
-#              MoE), so judgment work gets images too; GLM 5.3 and kimi-k3
-#              stay reachable as bare aliases.
+#              `/model smartest`. DeepSeek V4.1 Flash 1214 since 2026-12-14
+#              — the same checkpoint as `smarter` (1M, native vision), so
+#              judgment work gets images too; GLM 5.3 and kimi-k3 stay
+#              reachable as bare aliases.
 #
 # An aux task with no pin anywhere inherits the profile's PRIMARY model (the
 # image resolves `auto` that way) — which is why the pins are declared rather
@@ -98,13 +98,13 @@ description = "Beam 1.0 via the gateway (1M, reasoning MoE 23B active, TEXT-ONLY
 provider = "litellm"
 model = "smarter"
 context_length = 1048576
-description = "DeepSeek V4.1 Flash 1017 via the gateway (1M, native vision, 552B MoE) — the workhorse: the default, developer and release profiles, and context compression. The checkpoint rides the explicit Ollama tag inside litellm_params (bare deepseek-v4.1-flash is the older Sep 10 build)"
+description = "DeepSeek V4.1 Flash 1214 via the gateway (1M, native vision) — the workhorse: the default, developer and release profiles, and context compression. The checkpoint rides the explicit `:1214-cloud` Ollama tag inside litellm_params (the bare tag is an older build)"
 
 [models.smartest]
 provider = "litellm"
 model = "smartest"
 context_length = 1048576
-description = "DeepSeek V4.1 Flash 1017 via the gateway (1M, native vision, 552B MoE) — judgment work (the reviewer) and the opt-in /model escalation. Same checkpoint as the smarter tier, reached through the explicit Ollama `:1017-cloud` variant. Took the tier over from GLM 5.3 on 2026-10-21, which stays reachable as a bare alias. Fallback: the same DeepSeek V4.1 Flash 1017 on OpenRouter (see litellm.yaml router_settings.fallbacks)"
+description = "DeepSeek V4.1 Flash 1214 via the gateway (1M, native vision) — judgment work (the reviewer) and the opt-in /model escalation. Same checkpoint as the smarter tier, reached through the explicit Ollama `:1214-cloud` variant. Fallback: the same DeepSeek V4.1 Flash 1214 on OpenRouter (see litellm.yaml router_settings.fallbacks)"
 
 # ── Bare-name aliases (added 2026-10-06) ────────────────────────────────
 # Unprefixed model names a human or CLI may send directly
@@ -150,13 +150,13 @@ description = "Beam 1.0 bare alias — Ollama Cloud first (the real id is beam:c
 provider = "litellm"
 model = "deepseek-v4.1-flash"
 context_length = 1048576
-description = "DeepSeek v4.1 flash bare alias — the Sep 10 build (Ollama Cloud did not upgrade its default tag in place); Ollama Cloud first, falls to openrouter/deepseek/deepseek-v4.1-flash. The Oct 17 checkpoint has its own alias below and serves the smarter tier"
+description = "DeepSeek V4.1 Flash bare alias — the Dec 14 checkpoint (the real id is deepseek-v4.1-flash:1214-cloud; Ollama Cloud does not move a checkpoint in place, so the explicit tag rides inside litellm_params); Ollama Cloud first, falls to openrouter/deepseek/deepseek-v4.1-flash-1214 (same backend as the smarter tier)"
 
-[models."deepseek-v4.1-flash-1017"]
+[models."deepseek-v4.1-flash-1214"]
 provider = "litellm"
-model = "deepseek-v4.1-flash-1017"
+model = "deepseek-v4.1-flash-1214"
 context_length = 1048576
-description = "DeepSeek V4.1 Flash 1017 bare alias (the Oct 17 checkpoint) — Ollama Cloud first (the real id is deepseek-v4.1-flash:1017-cloud, per the variant-selector pattern), falls to openrouter/deepseek/deepseek-v4.1-flash-1017 (same backend as the smarter tier)"
+description = "DeepSeek V4.1 Flash 1214 bare alias (the Dec 14 checkpoint, renamed from -1017) — Ollama Cloud first (the real id is deepseek-v4.1-flash:1214-cloud, per the variant-selector pattern), falls to openrouter/deepseek/deepseek-v4.1-flash-1214 (same backend as the smarter tier)"
 
 [models.minimax-m3]
 provider = "litellm"

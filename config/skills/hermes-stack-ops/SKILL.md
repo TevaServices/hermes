@@ -50,10 +50,10 @@ config changes recreate the litellm container on deploy.
 and every Honcho consumer), `smart` (beam:cloud — Beam 1.0, 1M, no vision —
 the planner's
 everyday tier; `gemma4` remains available as a bare alias), `smarter`
-(deepseek-v4.1-flash:1017-cloud — DeepSeek V4.1 Flash 1017, 1M, vision —
+(deepseek-v4.1-flash:1214-cloud — DeepSeek V4.1 Flash 1214, 1M, vision —
 the default, developer and
 release profiles, and compression; `glm-5.3-flash` remains a bare alias),
-`smartest` (deepseek-v4.1-flash:1017-cloud — DeepSeek V4.1 Flash 1017, 1M,
+`smartest` (deepseek-v4.1-flash:1214-cloud — DeepSeek V4.1 Flash 1214, 1M,
 vision — judgment work and
 opt-in escalation; same backend as `smarter`; `glm-5.3` and `kimi-k3` remain
 bare aliases). The tiers are defined in
