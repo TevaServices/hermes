@@ -282,7 +282,7 @@ STACK_COMPRESSION_DEFAULTS = {
 #   moa_*           — unwired or disabled here; these are the ones to think
 #                     about when one is turned on, not to pin blind now.
 STACK_AUX_MODELS = {
-    # The profile primary is the `smarter` tier (DeepSeek V4.1 Flash 1017,
+    # The profile primary is the `smarter` tier (DeepSeek V4.1 Flash 1214,
     # 1M, vision). Auxiliary work runs one step down:
     #   cheap   (Gemma 4 31B, 256K)   — short/mechanical calls
     #   smart   (Beam 1.0, 1M, text) — the middle ground

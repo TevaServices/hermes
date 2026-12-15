@@ -58,7 +58,7 @@ model_list:
   # Windows (config/models.toml, verified via POST ollama.com/api/show):
   # cheap 262144, smart/smarter/smartest 1048576. `smart` has NO vision —
   # Beam is text-only; `smarter` and `smartest` are multimodal (both run
-  # DeepSeek V4.1 Flash 1017, which takes text+image). `smarter` carries the
+  # DeepSeek V4.1 Flash 1214, which takes text+image). `smarter` carries the
   # vision aux lane, pinned to it in render.py.
   - model_name: cheap
     # Gemma 4 31B since 2026-11-12 — Ollama retired nemotron-3-nano:30b on
@@ -82,27 +82,27 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
   - model_name: smarter
-    # DeepSeek V4.1 Flash 1017 since 2026-10-17 — the smarter tier moved off
-    # glm-5.3-flash, which stays reachable as the `glm-5.3-flash` alias
-    # below. Ollama Cloud did NOT upgrade its default tag in place: bare
-    # deepseek-v4.1-flash (:cloud) is still the Sep 10 build, so the
-    # checkpoint rides the explicit `:1017-cloud` variant inside
-    # litellm_params (the nemotron pattern). 552B MoE, 1M window, NATIVE
-    # vision (text+image→text), tools.
+    # DeepSeek V4.1 Flash 1214 since 2026-12-14 — the Dec 14 checkpoint of
+    # the flash line (parallel tool calls, shorter completions on multi-step
+    # coding and terminal work), which took the line over from 1017. Ollama
+    # Cloud does NOT move a checkpoint in place: the bare
+    # deepseek-v4.1-flash (:cloud) tag is still an older build, so the
+    # checkpoint rides the explicit `:1214-cloud` variant inside
+    # litellm_params (the nemotron pattern). 1M window, NATIVE vision
+    # (text+image→text), tools.
     litellm_params:
-      model: openai/deepseek-v4.1-flash:1017-cloud
+      model: openai/deepseek-v4.1-flash:1214-cloud
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
   - model_name: smartest
-    # DeepSeek V4.1 Flash 1017 since 2026-10-21 — the top tier now shares the
-    # smarter tier's backend instead of GLM 5.3, which stays reachable as the
-    # bare `glm-5.3` alias (and `glm-5.3-flash` for the flash variant). 1M
-    # window, native vision, 552B MoE, so the reviewer/trader judgment work
-    # gains images and loses nothing. As on `smarter`, the checkpoint rides
-    # the explicit `:1017-cloud` Ollama variant inside litellm_params — bare
-    # deepseek-v4.1-flash is still the Sep 10 build.
+    # DeepSeek V4.1 Flash 1214 since 2026-12-14 — the top tier shares the
+    # smarter tier's checkpoint instead of GLM 5.3, which stays reachable as
+    # the bare `glm-5.3` alias (and `glm-5.3-flash` for the flash variant).
+    # 1M window, native vision, so the reviewer/trader judgment work gains
+    # images and loses nothing. As on `smarter`, the checkpoint rides the
+    # explicit `:1214-cloud` Ollama variant inside litellm_params.
     litellm_params:
-      model: openai/deepseek-v4.1-flash:1017-cloud
+      model: openai/deepseek-v4.1-flash:1214-cloud
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
 
@@ -144,16 +144,13 @@ model_list:
     litellm_params:
       model: openrouter/moonshotai/kimi-k3
       api_key: os.environ/OPENROUTER_API_KEY
-  - model_name: openrouter/deepseek/deepseek-v4.1-flash-1017
+  # One twin for every DeepSeek alias (2026-12-14): the Dec 14 checkpoint on
+  # OpenRouter — 1M window, text+image, tools-capable — satisfies the
+  # fallback contract for `smarter`/`smartest` and for the bare
+  # `deepseek-v4.1-flash` and `deepseek-v4.1-flash-1214` aliases alike.
+  - model_name: openrouter/deepseek/deepseek-v4.1-flash-1214
     litellm_params:
-      model: openrouter/deepseek/deepseek-v4.1-flash-1017
-      api_key: os.environ/OPENROUTER_API_KEY
-  # deepseek-v4.1 (the Sep 10 build) no longer backs a tier (smarter moved
-  # to the 1017 checkpoint, 2026-10-17); this entry stays as the
-  # `deepseek-v4.1-flash` bare alias's fallback.
-  - model_name: openrouter/deepseek/deepseek-v4.1-flash
-    litellm_params:
-      model: openrouter/deepseek/deepseek-v4.1-flash
+      model: openrouter/deepseek/deepseek-v4.1-flash-1214
       api_key: os.environ/OPENROUTER_API_KEY
   - model_name: openrouter/minimax/minimax-m3
     litellm_params:
@@ -212,7 +209,7 @@ model_list:
   # beam (added 2026-10-17, with the smart-tier swap): the Ollama Cloud id
   # carries a variant selector (`beam:cloud` — the library's only tag), so
   # the real id lives inside litellm_params like
-  # deepseek-v4.1-flash-1017's `:1017-cloud`, never in the caller's string.
+  # deepseek-v4.1-flash-1214's `:1214-cloud`, never in the caller's string.
   - model_name: beam
     litellm_params:
       model: openai/beam:cloud
@@ -223,17 +220,19 @@ model_list:
       model: openai/gemma4
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
+  # deepseek-v4.1-flash (2026-12-14): the bare NAME now pins the Dec 14
+  # checkpoint rather than inheriting Ollama Cloud's bare tag, which is an
+  # older build — every route that spells this model serves 1214.
   - model_name: deepseek-v4.1-flash
     litellm_params:
-      model: openai/deepseek-v4.1-flash
+      model: openai/deepseek-v4.1-flash:1214-cloud
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
-  # deepseek-v4.1-flash-1017 (added 2026-10-17, with the smarter-tier
-  # swap): the Oct 17 checkpoint rides the explicit `:1017-cloud` Ollama
-  # tag inside litellm_params — the bare id is the Sep 10 build.
-  - model_name: deepseek-v4.1-flash-1017
+  # deepseek-v4.1-flash-1214 (renamed from -1017 on 2026-12-14): the
+  # explicit checkpoint alias, same `:1214-cloud` tag inside litellm_params.
+  - model_name: deepseek-v4.1-flash-1214
     litellm_params:
-      model: openai/deepseek-v4.1-flash:1017-cloud
+      model: openai/deepseek-v4.1-flash:1214-cloud
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
   - model_name: minimax-m3
@@ -373,8 +372,8 @@ router_settings:
   fallbacks:
     - cheap: ["openrouter/google/gemma-4-31b-it"]
     - smart: ["openrouter/reflection/beam-1.0-501b-a23b"]
-    - smarter: ["openrouter/deepseek/deepseek-v4.1-flash-1017"]
-    - smartest: ["openrouter/deepseek/deepseek-v4.1-flash-1017"]
+    - smarter: ["openrouter/deepseek/deepseek-v4.1-flash-1214"]
+    - smartest: ["openrouter/deepseek/deepseek-v4.1-flash-1214"]
     # The bare-name aliases (see the model_list block): same semantics as
     # the tiers — Ollama Cloud first, then the OpenRouter twin. Deliberate
     # per-NAME chains; there is still NO "*" default_fallbacks, so an
@@ -386,8 +385,8 @@ router_settings:
     - kimi-k3: ["openrouter/moonshotai/kimi-k3"]
     - beam: ["openrouter/reflection/beam-1.0-501b-a23b"]
     - gemma4: ["openrouter/google/gemma-4-31b-it"]
-    - deepseek-v4.1-flash: ["openrouter/deepseek/deepseek-v4.1-flash"]
-    - deepseek-v4.1-flash-1017: ["openrouter/deepseek/deepseek-v4.1-flash-1017"]
+    - deepseek-v4.1-flash: ["openrouter/deepseek/deepseek-v4.1-flash-1214"]
+    - deepseek-v4.1-flash-1214: ["openrouter/deepseek/deepseek-v4.1-flash-1214"]
     - minimax-m3: ["openrouter/minimax/minimax-m3"]
     - nemotron-3-ultra: ["openrouter/nvidia/nemotron-3-ultra-550b-a55b"]
 

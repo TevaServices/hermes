@@ -192,7 +192,7 @@ through a shell history or chat transcript.
   **Bare-name aliases are the DEFAULT vocabulary** (2026-10-06): `glm-5.3-flash`,
   `glm-5.3`, `kimi-k3`, `gemma4`, `beam` (+ later additions) —
   unprefixed, no `:cloud` suffix (`beam`'s real id is `beam:cloud`, and
-  `deepseek-v4.1-flash-1017`'s is `deepseek-v4.1-flash:1017-cloud`; the
+  `deepseek-v4.1-flash-1214`'s is `deepseek-v4.1-flash:1214-cloud`; the
   variant selector lives inside `litellm_params`, never in the caller's
   string). Each alias is a one-member Ollama Cloud group whose
   `router_settings.fallbacks` chain names its OpenRouter twin — the provider
@@ -241,16 +241,17 @@ through a shell history or chat transcript.
   every dialectic query and runs a 5-round agentic tool loop, so it is
   reasoning work however light the name sounds; free on Ollama Cloud for a
   limited time, OpenRouter fallback beyond that),
-  **smarter** = `deepseek-v4.1-flash:1017-cloud` (DeepSeek V4.1 Flash 1017,
-  2026-10-17; 1M, native vision — it took over from `glm-5.3-flash`, which
-  remains reachable as the `glm-5.3-flash` alias; Ollama Cloud's bare
-  deepseek-v4.1-flash tag is still the Sep 10 build, so the checkpoint rides
-  the explicit `:1017-cloud` variant inside litellm_params; the default,
-  developer and release profiles, and the vision auxiliary lane),
-  **smartest** = `deepseek-v4.1-flash:1017-cloud` (DeepSeek V4.1 Flash 1017,
-  2026-10-21; 1M, native vision — it took over from `glm-5.3`, which remains
-  reachable as the bare `glm-5.3` alias; same checkpoint and `:1017-cloud`
-  variant as `smarter`; the reviewer, plus the opt-in
+  **smarter** = `deepseek-v4.1-flash:1214-cloud` (DeepSeek V4.1 Flash 1214,
+  2026-12-14; 1M, native vision — it took the flash line over from 1017,
+  which stays reachable through `deepseek-v4.1-flash:1017-cloud` on the
+  `ollama/*` wildcard; Ollama Cloud's bare deepseek-v4.1-flash tag is an
+  older build, so the checkpoint rides the explicit `:1214-cloud` variant
+  inside litellm_params; the default, developer and release profiles, and
+  the vision auxiliary lane),
+  **smartest** = `deepseek-v4.1-flash:1214-cloud` (DeepSeek V4.1 Flash 1214,
+  2026-12-14; 1M, native vision — the top tier shares `smarter`'s checkpoint;
+  GLM 5.3 remains reachable as the bare `glm-5.3` alias; same checkpoint and
+  `:1214-cloud` variant as `smarter`; the reviewer, plus the opt-in
   `/model smartest` escalation).
   Because the tier names ARE the gateway's model names, `/model cheap` …
   `/model smartest` all resolve mid-session.
@@ -262,8 +263,8 @@ through a shell history or chat transcript.
   the build if a fallback names a missing group): `cheap` →
   `openrouter/google/gemma-4-31b-it`, `smart` →
   `openrouter/reflection/beam-1.0-501b-a23b`, `smarter` →
-  `openrouter/deepseek/deepseek-v4.1-flash-1017`, `smartest` →
-  `openrouter/deepseek/deepseek-v4.1-flash-1017`; the five ids are also `model_name`
+  `openrouter/deepseek/deepseek-v4.1-flash-1214`, `smartest` →
+  `openrouter/deepseek/deepseek-v4.1-flash-1214`; the five ids are also `model_name`
   groups, callable directly for testing. A 429 cools the Ollama deployment
   down immediately (per-deployment, `cooldown_time: 60`; `num_retries: 1` — a
   limit is not fixed by retrying), the request fails over to the OpenRouter
@@ -857,7 +858,7 @@ profile's own; Beam's 1M satisfies every declared primary), `mcp` sampling
 (arbitrary server-directed generation), `curator`, `goal_judge`,
 `kanban_decomposer` and `triage_specifier`. **Vision → `smarter`** is the one
 exception: Beam is text-only, and image understanding wants the multimodal
-main model (DeepSeek V4.1 Flash 1017, which also serves `smarter` and
+main model (DeepSeek V4.1 Flash 1214, which also serves `smarter` and
 `smartest`). Unwired tasks are pinned by category anyway, so enabling one
 does not inherit the primary by accident. The heavy/unknown lanes (`moa_*`,
 `voice_chat`, `monitor`, `review`/`background_review` — the last disabled)
