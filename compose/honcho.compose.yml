@@ -13,8 +13,8 @@
 services:
   honcho-api:
     build:
-      context: https://github.com/plastic-labs/honcho.git#${HONCHO_VERSION:-main}
-    image: honcho:${HONCHO_VERSION:-main}
+      context: https://github.com/plastic-labs/honcho.git#${HONCHO_VERSION:-v3.9.0}
+    image: honcho:${HONCHO_VERSION:-v3.9.0}
     container_name: honcho-api
     restart: unless-stopped
     # Matches upstream docker-compose.yml.example
@@ -57,7 +57,7 @@ services:
   honcho-deriver:
     # Background worker that derives dialectic/symbolic representations.
     # Same image as the API.
-    image: honcho:${HONCHO_VERSION:-main}
+    image: honcho:${HONCHO_VERSION:-v3.9.0}
     container_name: honcho-deriver
     restart: unless-stopped
     command: ["python", "-m", "src.deriver"]
@@ -88,7 +88,7 @@ services:
   # EMBEDDING_VECTOR_DIMENSIONS in honcho.env MUST match (768).
   # Previous pin for rollback: 0.33.3 (replaced 2026-11-25).
   ollama:
-    image: ollama/ollama:0.40.21
+    image: ollama/ollama:0.40.25
     container_name: ollama
     restart: unless-stopped
     volumes:
@@ -99,7 +99,7 @@ services:
   # One-shot model pull: retries until the server is up, then exits.
   # Idempotent — re-runs harmlessly after a reboot or volume wipe.
   ollama-init:
-    image: ollama/ollama:0.40.21
+    image: ollama/ollama:0.40.25
     container_name: ollama-init
     restart: "no"
     environment:
@@ -118,9 +118,9 @@ services:
     # mcp/ and COPYs its sources from there, so the git build context
     # uses the "#ref:subdir" form.
     build:
-      context: https://github.com/plastic-labs/honcho.git#${HONCHO_VERSION:-main}:mcp
+      context: https://github.com/plastic-labs/honcho.git#${HONCHO_VERSION:-v3.9.0}:mcp
       dockerfile: Dockerfile
-    image: honcho-mcp:${HONCHO_VERSION:-main}
+    image: honcho-mcp:${HONCHO_VERSION:-v3.9.0}
     container_name: honcho-mcp
     restart: unless-stopped
     environment:

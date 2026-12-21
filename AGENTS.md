@@ -47,8 +47,8 @@ komodo's compose).
   moving or deleting a `v*` tag. The webhook fires on the *push* a squash
   merge produces — merge = deploy is literally the same event.
 - **Images are built by Komodo Builds — never compose build** (the stack runs
-  `run_build = false`; images `hermes-agent:v1.0.0`, `litellm:main`,
-  `honcho:main`, `honcho-mcp:main`, `builder = "<your-builder>"`). The
+  `run_build = false`; images `hermes-agent:v1.0.8`, `litellm:main`,
+  `honcho:v3.9.0`, `honcho-mcp:v3.9.0`, `builder = "<your-builder>"`). The
   `hermes-agent` and `litellm` Builds use a **repo-root build context**
   (`build_path = "."`) — the Dockerfiles COPY `docker/hermes/*`, `config/` +
   `render.py` (rendered inside the build), and `config/litellm.yaml` (see

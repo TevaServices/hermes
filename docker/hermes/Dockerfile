@@ -43,7 +43,7 @@
 #      see the RUN below §"Base-image tool-store readability" (not a
 #      source patch: upstream's build artifact, fixed in a thin layer).
 #
-ARG HERMES_REF=v1.0.0
+ARG HERMES_REF=v1.0.8
 FROM nousresearch/hermes-agent:${HERMES_REF}
 
 # ── Source patches over upstream ──────────────────────────────────────
