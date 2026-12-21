@@ -27,7 +27,7 @@
 
 services:
   lavinmq:
-    image: cloudamqp/lavinmq:${LAVINMQ_VERSION:-latest}
+    image: cloudamqp/lavinmq:${LAVINMQ_VERSION:-2.12.1}
     container_name: lavinmq
     restart: unless-stopped
     volumes:

@@ -37,7 +37,7 @@ services:
     # is not a trust-auth instance like honcho-db — anything on the mesh can
     # reach hermes-net's containers via the netbird forwarders, so the DB
     # holding every API credential is password-gated).
-    image: postgres:15-alpine
+    image: postgres:15.20-alpine
     container_name: litellm-db
     restart: unless-stopped
     env_file:

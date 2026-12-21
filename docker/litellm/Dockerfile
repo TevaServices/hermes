@@ -10,12 +10,8 @@
 # That IS the config restart path — no bind mount to stale-out, no manual
 # restart. Compose-side: compose/litellm.compose.yml (image: litellm:main).
 #
-# Base: the multi-arch main-latest tag (the versioned main-v1.x.y tags
-# are amd64-only — check the host's architecture). Pre-pull it on the
-# host before the first build: docker pull
-# ghcr.io/berriai/litellm:main-latest — gateway upgrades re-pull, then
-# push (the COPY layer cache-hits on top of the new base, producing a
-# fresh litellm:main).
-FROM ghcr.io/berriai/litellm:main-latest
+# Base: the multi-arch release image (v1.114.2 publishes amd64 + arm64).
+# Bump this pin deliberately and rebuild on the host (docker pull then push).
+FROM ghcr.io/berriai/litellm:v1.114.2
 
 COPY config/litellm.yaml /app/config.yaml
